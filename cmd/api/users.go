@@ -51,11 +51,12 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 	}
 
 	// send welcome email
-	err = app.mailer.Send(newUser.Email, "user_welcome.tmpl", newUser)
-	if err != nil {
-		app.serverErrorResponse(w, r, err)
-		return
-	}
+	go func() {
+		err = app.mailer.Send(newUser.Email, "user_welcome.tmpl", newUser)
+		if err != nil {
+			app.logger.Error(err.Error())
+		}
+	}()
 
 	err = app.writeJSON(w, http.StatusCreated, envelope{"user": newUser}, nil)
 	if err != nil {
