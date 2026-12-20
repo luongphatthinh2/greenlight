@@ -28,7 +28,6 @@ func (app *application) serve() error {
 		s := <-quit
 
 		app.logger.Info("stopping server", "serverAddress", server.Addr, "signal", s.String())
-
 		shutdownError <- server.Shutdown(context.Background())
 
 	}()
@@ -43,6 +42,11 @@ func (app *application) serve() error {
 	if err != nil {
 		return err
 	}
+
+	// blocking until the background goroutines have finished.
+	app.logger.Info("waiting for background tasks")
+	app.wg.Wait()
+
 	app.logger.Info("shutdown complete")
 	return nil
 }
