@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/luongphatthinh2/greenlight/internal/data"
 	"github.com/luongphatthinh2/greenlight/internal/validator"
@@ -50,10 +51,12 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	token, err := app.models.Tokens.New(newUser.ID, 3*24*time.Hour, data.ScopeActivation)
+
 	// Launch a background goroutine to send the welcome email.
 	// send welcome email
 	app.background(func() {
-		err = app.mailer.Send(newUser.Email, "user_welcome.tmpl", newUser)
+		err = app.mailer.Send(newUser.Email, "user_welcome.tmpl", token)
 		if err != nil {
 			app.logger.Error(err.Error())
 		}
