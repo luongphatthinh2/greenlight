@@ -52,11 +52,19 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 	}
 
 	token, err := app.models.Tokens.New(newUser.ID, 3*24*time.Hour, data.ScopeActivation)
+	if err != nil {
+		app.serverErrorResponse(w, r, err)
+		return
+	}
 
 	// Launch a background goroutine to send the welcome email.
 	// send welcome email
 	app.background(func() {
-		err = app.mailer.Send(newUser.Email, "user_welcome.tmpl", token)
+		data := map[string]any{
+			"userID":          newUser.ID,
+			"activationToken": token.Plaintext,
+		}
+		err = app.mailer.Send(newUser.Email, "user_welcome.tmpl", data)
 		if err != nil {
 			app.logger.Error(err.Error())
 		}
