@@ -12,15 +12,16 @@ import (
 )
 
 const (
-	ScopeActivation = "activation"
+	ScopeActivation     = "activation"
+	ScopeAuthentication = "authentication"
 )
 
 type Token struct {
-	Plaintext string
-	Hash      []byte
-	UserID    int
-	Expiry    time.Time
-	Scope     string
+	Plaintext string    `json:"token"`
+	Hash      []byte    `json:"-"`
+	UserID    int       `json:"-"`
+	Expiry    time.Time `json:"expiry"`
+	Scope     string    `json:"-"`
 }
 
 func generateToken(userID int, ttl time.Duration, scope string) Token {
@@ -70,7 +71,7 @@ func (m TokenModel) insert(token Token) error {
 
 func (m TokenModel) DeleteAllForUser(scope string, userID int) error {
 	query := `
-		DELETE from tokens WHERE and scope = $1 AND user_id = $2
+		DELETE from tokens WHERE  scope = $1 AND user_id = $2
 	`
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
